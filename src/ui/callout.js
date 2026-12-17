@@ -27,8 +27,8 @@ function build(container) {
       <span class="callout-name"></span>
       <div class="callout-actions">
         <button type="button" class="callout-btn" data-callout="isolate"></button>
-        <button type="button" class="callout-btn" data-callout="hide"></button>
-        <button type="button" class="callout-btn callout-close" data-callout="close" aria-label="Chiudi">&times;</button>
+        <button type="button" class="callout-btn" data-callout="info"></button>
+        <button type="button" class="callout-btn callout-close" data-callout="close">&times;</button>
       </div>
     </div>
   `;
@@ -105,8 +105,29 @@ export function showCallout(partId, displayName, actions = {}) {
   const nameEl = root.querySelector('.callout-name');
   nameEl.textContent = displayName;
   nameEl.title = info?.latinName ? `${displayName} — ${info.latinName}` : displayName;
-  root.querySelector('[data-callout="isolate"]').textContent = translate('isolate');
-  root.querySelector('[data-callout="hide"]').textContent = translate('hide');
+  const isolateButton = root.querySelector('[data-callout="isolate"]');
+  const infoButton = root.querySelector('[data-callout="info"]');
+  const closeButton = root.querySelector('[data-callout="close"]');
+
+  if (isolateButton) {
+    const isolateLabel = translate('isolate');
+    isolateButton.textContent = isolateLabel;
+    isolateButton.setAttribute('aria-label', isolateLabel);
+    isolateButton.title = isolateLabel;
+  }
+
+  if (infoButton) {
+    const infoLabel = translate('info');
+    infoButton.textContent = 'Info';
+    infoButton.setAttribute('aria-label', infoLabel);
+    infoButton.title = infoLabel;
+  }
+
+  if (closeButton) {
+    const closeLabel = translate('close');
+    closeButton.setAttribute('aria-label', closeLabel);
+    closeButton.title = closeLabel;
+  }
 
   computeAnchor(partId);
   root.classList.remove('is-hidden');

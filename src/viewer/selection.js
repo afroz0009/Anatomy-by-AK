@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { state, setSelectedPart, getStructureInfo, translate } from '../state/store.js';
 import { getMeshRegistry, getPickTargets, getStructure } from './loadModel.js';
-import { highlightMesh, clearHighlight, ghostAllExcept, clearGhost, isolatePart, hidePart } from './visibility.js';
+import { highlightMesh, clearHighlight, ghostAllExcept, clearGhost, isolatePart } from './visibility.js';
 import { focusOnMesh } from './camera.js';
 import { showCallout, hideCallout } from '../ui/callout.js';
 import { loadDefinitions } from '../data/anatomy.js';
@@ -188,6 +188,13 @@ function processHover(event) {
   viewer.render();
 }
 
+function openInfoSidebar() {
+  const app = document.getElementById('app');
+  if (app?.classList.contains('info-open')) return;
+
+  document.getElementById('infoOpen')?.click();
+}
+
 function onTouchStart(event) {
   if (event.touches.length !== 1) {
     // Pinch or two-finger pan belongs to OrbitControls.
@@ -266,7 +273,7 @@ export function selectPart(partId, viewer) {
 
   showCallout(partId, partData.displayName, {
     isolate: id => isolatePart(id),
-    hide: id => { hidePart(id); deselectPart(); },
+    info: () => openInfoSidebar(),
     close: () => deselectPart()
   });
 
@@ -281,7 +288,7 @@ export function selectPart(partId, viewer) {
   // Notify state change
   setSelectedPart(partData);
 
-  // Show info panel
+  // Render the info panel content; the drawer itself opens on demand.
   showInfoPanel(partData);
 
   // Show footer actions
