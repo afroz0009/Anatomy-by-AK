@@ -923,6 +923,12 @@ function updateUIText(lang) {
 
   const depthSlider = document.getElementById('depthSlider');
   if (depthSlider) depthSlider.setAttribute('aria-label', t('depth'));
+
+  const mobileTouchHintClose = document.getElementById('mobileTouchHintClose');
+  if (mobileTouchHintClose) {
+    mobileTouchHintClose.setAttribute('aria-label', t('close'));
+    mobileTouchHintClose.title = t('close');
+  }
 }
 
 // Initialize all UI
@@ -937,6 +943,7 @@ export async function initUI(viewer) {
   initSearch();
   initDrawers();
   initMobileSearch();
+  initMobileTouchHint();
   initDepthSlider();
 }
 
@@ -959,6 +966,16 @@ function initMobileSearch() {
       button.setAttribute('aria-expanded', 'false');
       input.blur();
     }
+  });
+}
+
+function initMobileTouchHint() {
+  const hint = document.getElementById('mobileTouchHint');
+  const closeButton = document.getElementById('mobileTouchHintClose');
+  if (!hint || !closeButton) return;
+
+  closeButton.addEventListener('click', () => {
+    hint.hidden = true;
   });
 }
 

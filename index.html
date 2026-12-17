@@ -57,7 +57,10 @@
             <span class="loading-text">Loading 3D model...</span>
           </div>
 
-          <div class="mobile-touch-hint" aria-hidden="true">
+          <div class="mobile-touch-hint" id="mobileTouchHint" role="note">
+            <button type="button" class="mobile-touch-hint-close" id="mobileTouchHintClose" aria-label="Close" title="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
             <strong class="mobile-touch-hint-title" data-i18n="mobile_touch_hint_title">Touch tip</strong>
             <span class="mobile-touch-hint-text" data-i18n="mobile_touch_hint_text">1 finger rotate · 2 fingers move body · pinch zoom</span>
           </div>
