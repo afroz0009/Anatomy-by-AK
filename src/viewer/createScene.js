@@ -62,12 +62,14 @@ export function createScene() {
   controls.enablePan = true;
   controls.enableZoom = true;
   controls.enableRotate = true;
+  controls.screenSpacePanning = true;
   controls.autoRotate = false;
   controls.minDistance = 0.02;
   controls.maxDistance = 20;
   controls.maxPolarAngle = Math.PI * 0.95; // Prevent camera flip
   controls.minPolarAngle = Math.PI * 0.05;
   controls.target.set(0, 0, 0);
+  if ('zoomToCursor' in controls) controls.zoomToCursor = true;
 
   // Touch controls for mobile
   controls.touches = {
@@ -92,21 +94,40 @@ export function createScene() {
     invalidate();
   }
 
-  // Keyboard orbit, so the viewer is operable without a pointer.
+  canvas.addEventListener('pointerdown', () => {
+    if (document.activeElement !== canvas) {
+      canvas.focus({ preventScroll: true });
+    }
+  });
+
+  // Keyboard camera controls, so the viewer is operable without a pointer.
   canvas.addEventListener('keydown', event => {
-    const step = event.shiftKey ? 0.25 : 0.08;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const orbitStep = event.altKey ? 0.16 : 0.08;
+    const panStep = event.altKey ? 120 : 60;
     // Move the camera directly rather than through OrbitControls' internal
     // deltas: those are consumed during a pointer gesture and update() would
     // undo the change.
-    const handled = {
-      ArrowLeft: () => rotate(-step, 0),
-      ArrowRight: () => rotate(step, 0),
-      ArrowUp: () => rotate(0, -step),
-      ArrowDown: () => rotate(0, step),
+    let handled = event.shiftKey ? {
+      ArrowLeft: () => pan(-panStep, 0),
+      ArrowRight: () => pan(panStep, 0),
+      ArrowUp: () => pan(0, -panStep),
+      ArrowDown: () => pan(0, panStep)
+    }[event.key] : null;
+
+    handled ||= {
+      ArrowLeft: () => rotate(-orbitStep, 0),
+      ArrowRight: () => rotate(orbitStep, 0),
+      ArrowUp: () => rotate(0, -orbitStep),
+      ArrowDown: () => rotate(0, orbitStep),
+      w: () => pan(0, -panStep),
+      s: () => pan(0, panStep),
+      a: () => pan(-panStep, 0),
+      d: () => pan(panStep, 0),
       '+': () => dolly(0.9),
       '=': () => dolly(0.9),
       '-': () => dolly(1.1)
-    }[event.key];
+    }[key];
 
     if (!handled) return;
     event.preventDefault();
@@ -121,6 +142,10 @@ export function createScene() {
     spherical.theta -= dTheta;
     spherical.phi = THREE.MathUtils.clamp(spherical.phi - dPhi, 0.05, Math.PI - 0.05);
     camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
+  }
+
+  function pan(deltaX, deltaY) {
+    controls.pan(deltaX, deltaY);
   }
 
   function dolly(factor) {

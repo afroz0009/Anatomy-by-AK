@@ -1,12 +1,12 @@
 > **Featured project.** A browser-based 3D atlas that makes more than 2,800 anatomical structures explorable without installing specialist software.
 
-# 3D Anatomy
+# Anatomy Studio by Afroz
 
 An interactive 3D atlas of human anatomy: 2827 structures across seven systems,
 built on the [Z-Anatomy](https://www.z-anatomy.com/) dataset and rendered in the
 browser with three.js.
 
-Live: <https://nqwrc.github.io/3d-anatomy/>
+Portfolio: <https://afrozkhan.is-a.dev/>
 
 ## Running it
 

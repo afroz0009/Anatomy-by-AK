@@ -1,4 +1,4 @@
-/* Z-Anatomy - Main Stylesheet */
+/* Anatomy Studio by Afroz - Main Stylesheet */
 /* Reset & Base */
 * {
   margin: 0;
@@ -130,11 +130,29 @@ body {
   z-index: 100;
 }
 
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .header-left .logo {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: var(--accent);
   letter-spacing: -0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logo-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.logo-link:hover {
+  color: var(--accent-hover);
 }
 
 .header-center {
@@ -301,27 +319,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.lang-select {
-  padding: 6px 10px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--fg-primary);
-  font-size: 13px;
-  font-family: inherit;
-  cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  padding-right: 28px;
-}
-
-.lang-select:focus {
-  outline: none;
-  border-color: var(--accent);
+  flex-shrink: 0;
 }
 
 .btn-icon {
@@ -442,10 +440,17 @@ body {
   margin-bottom: 16px;
 }
 
+.system-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .system-group-label {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1;
   padding: 8px 12px;
   cursor: pointer;
   border-radius: var(--radius-sm);
@@ -465,10 +470,15 @@ body {
   flex-shrink: 0;
 }
 
-.system-group-label span {
+.system-group-label .system-name {
   flex: 1;
   font-weight: 500;
   font-size: 14px;
+}
+
+.system-group-label .system-icon,
+.system-group-label .system-count {
+  flex-shrink: 0;
 }
 
 /* Shown while the system's GLB is being fetched on first activation. */
@@ -488,6 +498,38 @@ body {
   padding: 2px 6px;
   border-radius: 10px;
   font-weight: 500;
+}
+
+.system-group-toggle {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.system-group-toggle:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--fg-primary);
+}
+
+.system-group-toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.system-group-toggle svg {
+  transition: transform var(--transition-fast);
+}
+
+.system-group[data-expanded="true"] .system-group-toggle svg {
+  transform: rotate(180deg);
 }
 
 .system-group-content {
@@ -1341,7 +1383,7 @@ body {
   }
 
   .logo {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
   }
 
   .control-btn {
@@ -1433,6 +1475,17 @@ body {
   padding: 4px 4px 12px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 10px;
+}
+
+.system-bulk-actions {
+  display: flex;
+  gap: 6px;
+  padding: 4px 4px 10px;
+}
+
+.system-bulk-actions .preset-chip {
+  flex: 1;
+  text-align: center;
 }
 
 .preset-chip {

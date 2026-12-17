@@ -1,6 +1,7 @@
 // Camera Controls - Predefined views, animations, and camera management
 import * as THREE from 'three';
 import { state, setAnimating, setCurrentView, notify } from '../state/store.js';
+import { getMeshesBySystem } from './loadModel.js';
 import { restoreAllParts } from './visibility.js';
 
 const VIEWS = {
@@ -58,6 +59,49 @@ function getModelBounds(scene) {
   const maxDim = Math.max(size.x, size.y, size.z);
 
   return { box, size, center, maxDim };
+}
+
+function getBoxBounds(box) {
+  if (!box || box.isEmpty()) return null;
+
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+
+  return { box, size, center, maxDim };
+}
+
+function fitDistanceForBounds(bounds, camera, padding = 1.2) {
+  const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+  const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+  const fitHeight = bounds.size.y / (2 * Math.tan(verticalFov / 2));
+  const fitWidth = bounds.size.x / (2 * Math.tan(horizontalFov / 2));
+
+  return Math.max(fitHeight, fitWidth, bounds.maxDim) * padding;
+}
+
+function frameBounds(bounds, viewer, animate = true, { padding = 1.2, zoomOutOnly = false } = {}) {
+  if (!bounds) return Promise.resolve(false);
+
+  const { camera, controls } = viewer;
+  const offset = camera.position.clone().sub(controls.target);
+  const direction = offset.lengthSq() > 1e-6 ? offset.normalize() : new THREE.Vector3(0, 0, 1);
+  const currentDistance = camera.position.distanceTo(controls.target);
+
+  let distance = fitDistanceForBounds(bounds, camera, padding);
+  if (zoomOutOnly) distance = Math.max(distance, currentDistance);
+
+  distance = THREE.MathUtils.clamp(distance, controls.minDistance ?? 0.01, controls.maxDistance ?? Number.POSITIVE_INFINITY);
+  const targetPosition = bounds.center.clone().add(direction.multiplyScalar(distance));
+
+  if (animate) {
+    return animateCamera(camera, controls, targetPosition, bounds.center).then(() => true);
+  }
+
+  camera.position.copy(targetPosition);
+  controls.target.copy(bounds.center);
+  controls.update();
+  return Promise.resolve(true);
 }
 
 function animateCamera(camera, controls, targetPosition, targetTarget) {
@@ -125,6 +169,27 @@ export function focusOnMesh(mesh, viewer, animate = true, spread = 2.5) {
     controls.update();
     return Promise.resolve();
   }
+}
+
+export function frameVisibleScene(viewer, animate = true, options = {}) {
+  if (!viewer) return Promise.resolve(false);
+  return frameBounds(getModelBounds(viewer.scene), viewer, animate, options);
+}
+
+export function frameSystem(systemId, viewer, animate = true, options = {}) {
+  if (!viewer) return Promise.resolve(false);
+
+  const box = new THREE.Box3();
+  let hasObject = false;
+
+  getMeshesBySystem(systemId).forEach(node => {
+    if (!node) return;
+    box.expandByObject(node);
+    hasObject = true;
+  });
+
+  if (!hasObject) return frameVisibleScene(viewer, animate, options);
+  return frameBounds(getBoxBounds(box), viewer, animate, options);
 }
 
 export function resetView(viewer, animate = true) {

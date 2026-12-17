@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive 3D anatomy atlas built on Z-Anatomy">
-  <title>Z-Anatomy - 3D Anatomy Atlas</title>
+  <meta name="description" content="Anatomy Studio by Afroz — an interactive 3D anatomy atlas built on the Z-Anatomy dataset.">
+  <title>Anatomy Studio by Afroz</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -15,7 +15,7 @@
         <button id="systemsOpen" class="btn-icon drawer-open" aria-label="Open systems" title="Systems">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
-        <h1 class="logo">Z-Anatomy</h1>
+        <h1 class="logo"><a class="logo-link" href="https://afrozkhan.is-a.dev/" target="_blank" rel="noopener">Anatomy Studio by Afroz</a></h1>
       </div>
       <div class="header-center">
         <div class="search-container">
@@ -27,10 +27,6 @@
         <button id="searchOpen" class="btn-icon drawer-open" aria-label="Search" title="Search" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
-        <select id="langSelect" class="lang-select" aria-label="Language">
-          <option value="en">EN</option>
-          <option value="it">IT</option>
-        </select>
         <button id="helpBtn" class="btn-icon" aria-label="Help" title="Help">?</button>
         <button id="infoOpen" class="btn-icon" aria-label="Open information" title="Information">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -55,7 +51,7 @@
       <section class="viewer-section">
         <div id="viewerContainer" class="viewer-container">
           <canvas id="threeCanvas" tabindex="0" role="application"
-                  aria-label="3D anatomy viewer. Arrow keys orbit, plus and minus zoom."></canvas>
+                  aria-label="3D anatomy viewer. Arrow keys orbit, W A S D or Shift plus arrow keys pan, plus and minus zoom."></canvas>
           <div id="loadingOverlay" class="loading-overlay">
             <div class="loading-spinner"></div>
             <span class="loading-text">Loading 3D model...</span>
@@ -119,6 +115,7 @@
               <li><kbd data-i18n="help_left_drag">Left drag</kbd> <span data-i18n="help_rotate">Rotate</span></li>
               <li><kbd data-i18n="help_wheel">Wheel</kbd> <span data-i18n="help_zoom">Zoom</span></li>
               <li><kbd data-i18n="help_right_drag">Right drag</kbd> <span data-i18n="help_pan">Pan</span></li>
+              <li><kbd data-i18n="help_keyboard_pan_keys">W A S D / Shift + Arrows</kbd> <span data-i18n="help_pan">Pan</span></li>
               <li><kbd data-i18n="help_double_click">Double click</kbd> <span data-i18n="help_frame">Frame structure</span></li>
             </ul>
           </div>
@@ -139,6 +136,10 @@
               <li data-i18n="help_bottom_bar">Bottom bar: actions on the selection</li>
               <li data-i18n="help_toolbar">Toolbar: preset views</li>
             </ul>
+          </div>
+          <div class="help-section">
+            <h4>Creator</h4>
+            <p>Built by <a href="https://afrozkhan.is-a.dev/" target="_blank" rel="noopener" style="color: var(--accent);">Afroz</a>. Visit the <a href="https://afrozkhan.is-a.dev/" target="_blank" rel="noopener" style="color: var(--accent);">portfolio</a> to explore more projects.</p>
           </div>
           <div class="help-section">
             <h4 data-i18n="help_credits">Credits and licences</h4>

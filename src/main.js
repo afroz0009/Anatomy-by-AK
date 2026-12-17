@@ -5,11 +5,11 @@ import { loadSystems } from './viewer/loadModel.js';
 import { initSelection } from './viewer/selection.js';
 import { initUI } from './ui/sidebar.js';
 import { setViewer, setPartsData, setSystemsData, setTranslations, setSearchIndex, subscribe } from './state/store.js';
-import { readState, storedState, applyState, scheduleStateWrite } from './state/urlState.js';
+import { readState, applyState, scheduleStateWrite } from './state/urlState.js';
 import { loadModel } from './viewer/loadModel.js';
 import { selectPartById } from './viewer/selection.js';
 import { showPart, hidePart, setPartTransparency, isolatePart } from './viewer/visibility.js';
-import { loadSystemsData, loadLexicon, loadDefinitions, buildPartsData, DEFAULT_SYSTEM } from './data/anatomy.js';
+import { loadSystemsData, loadLexicon, loadDefinitions, buildPartsData } from './data/anatomy.js';
 import { translationsIt, translationsEn } from './data/translations.js';
 
 setTranslations({ it: translationsIt, en: translationsEn });
@@ -57,13 +57,15 @@ async function init() {
     console.log(`[main] Anatomy data ready: ${Object.keys(partsData).length} structures`);
 
     if (viewer) {
-      // A shared link wins over the default view; a reload falls back to
-      // whatever was last looked at.
-      const saved = readState() || storedState();
-      const systems = saved?.systems?.length ? saved.systems : [DEFAULT_SYSTEM];
+      // Shared links still restore their state, but a plain launch now starts
+      // with every system closed instead of auto-opening the skeleton.
+      const saved = readState();
+      const systems = saved?.systems?.length ? saved.systems : [];
 
-      console.log(`[main] Loading ${systems.join(', ')}...`);
-      await loadSystems(systems, viewer);
+      if (systems.length) {
+        console.log(`[main] Loading ${systems.join(', ')}...`);
+        await loadSystems(systems, viewer);
+      }
 
       if (saved) {
         await applyState(saved, {

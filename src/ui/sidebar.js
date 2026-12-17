@@ -1,10 +1,10 @@
 // Sidebar UI - Systems panel with collapsible groups
-import { state, subscribe, getSystemParts, getStructureInfo, setLanguage, translate } from '../state/store.js';
+import { state, subscribe, getSystemParts, getStructureInfo, translate } from '../state/store.js';
 import { getMeshRegistry, loadModel, unloadSystem } from '../viewer/loadModel.js';
 import { SYSTEM_IDS } from '../data/anatomy.js';
 import { hideSystem, showSystem, hidePart, showPart, isolatePart, setPartTransparency, restoreAllParts, getSystemVisibilityState } from '../viewer/visibility.js';
 import { selectPartById, deselectPart } from '../viewer/selection.js';
-import { setView, resetView } from '../viewer/camera.js';
+import { setView, resetView, focusOnMesh, frameSystem, frameVisibleScene } from '../viewer/camera.js';
 import { loadAllData, searchStructures } from '../utils/dataLoader.js';
 import { initDepthSlider, resetDepthSlider } from './depthSlider.js';
 import { PRESETS, applyPreset } from '../data/presets.js';
@@ -43,6 +43,8 @@ const SYSTEM_ICONS = {
   visceral: '🫁'
 };
 
+const expandedSystems = new Set();
+
 export function systemLabel(systemId, lang = state.language || 'it') {
   return SYSTEM_LABELS[lang]?.[systemId] || SYSTEM_LABELS.it[systemId] || systemId;
 }
@@ -52,6 +54,12 @@ export function initSystemsSidebar() {
   if (!container) return;
 
   const lang = state.language || 'en';
+  const bulkActions = `
+    <div class="system-bulk-actions">
+      <button type="button" class="preset-chip" data-system-bulk="check-all">${escapeHtml(translate('check_all', lang))}</button>
+      <button type="button" class="preset-chip" data-system-bulk="uncheck-all">${escapeHtml(translate('uncheck_all', lang))}</button>
+    </div>
+  `;
 
   const presets = `
     <div class="preset-row">
@@ -63,7 +71,7 @@ export function initSystemsSidebar() {
     </div>
   `;
 
-  container.innerHTML = presets + SYSTEM_IDS.map(systemId => {
+  container.innerHTML = bulkActions + presets + SYSTEM_IDS.map(systemId => {
     const parts = getSystemParts(systemId);
     const count = parts.length;
     const icon = SYSTEM_ICONS[systemId] || '🔬';
@@ -72,17 +80,30 @@ export function initSystemsSidebar() {
     // Determine initial visibility state
     const visibility = getSystemVisibilityState(systemId);
     const isVisible = visibility.visible;
+    const isExpanded = expandedSystems.has(systemId);
     const checkboxState = isVisible ? 'checked' : '';
 
     return `
       <div class="system-group" data-system="${systemId}">
-        <label class="system-group-label">
-          <input type="checkbox" ${checkboxState} data-system-checkbox="${systemId}">
-          <span class="system-icon">${icon}</span>
-          <span class="system-name">${label}</span>
-          <span class="system-count">${count}</span>
-        </label>
-        <div class="system-group-content" style="display: ${isVisible ? 'block' : 'none'};"></div>
+        <div class="system-group-header">
+          <label class="system-group-label">
+            <input type="checkbox" ${checkboxState} data-system-checkbox="${systemId}">
+            <span class="system-icon">${icon}</span>
+            <span class="system-name">${label}</span>
+            <span class="system-count">${count}</span>
+          </label>
+          <button
+            type="button"
+            class="system-group-toggle"
+            data-system-toggle="${systemId}"
+            aria-expanded="${isExpanded}"
+            aria-controls="system-content-${systemId}"
+            aria-label="Toggle ${label} list"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="system-group-content" id="system-content-${systemId}" ${isExpanded ? '' : 'hidden'}></div>
       </div>
     `;
   }).join('');
@@ -94,43 +115,53 @@ export function initSystemsSidebar() {
     });
   });
 
-  // Systems loaded before this ran — the startup system, or anything restored
-  // from a link — never passed through the checkbox handler, so their lists
-  // would stay empty.
+  container.querySelectorAll('[data-system-bulk]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const checkAll = button.dataset.systemBulk === 'check-all';
+      await setAllSystemsChecked(container, checkAll);
+    });
+  });
+
+  // Rebuild the list only for systems that were already expanded before a
+  // rerender, such as after a language change.
   state.loadedSystems.forEach(systemId => {
-    const content = container.querySelector(`.system-group[data-system="${systemId}"] .system-group-content`);
-    if (content && content.children.length === 0) populateSystemStructures(systemId, content);
+    const group = container.querySelector(`.system-group[data-system="${systemId}"]`);
+    const content = group?.querySelector('.system-group-content');
+    if (group && content && expandedSystems.has(systemId) && content.children.length === 0) {
+      populateSystemStructures(systemId, content);
+      setSystemGroupExpanded(group, true);
+    }
+  });
+
+  container.querySelectorAll('[data-system-toggle]').forEach(toggle => {
+    toggle.addEventListener('click', async (e) => {
+      const systemId = e.currentTarget.dataset.systemToggle;
+      const group = e.currentTarget.closest('.system-group');
+      const checkbox = group?.querySelector('[data-system-checkbox]');
+      const content = group?.querySelector('.system-group-content');
+      if (!group || !checkbox || !content) return;
+
+      const expand = !expandedSystems.has(systemId);
+      if (expand) {
+        if (checkbox.checked) {
+          cancelUnload(systemId);
+          await ensureSystemLoaded(systemId, group);
+        }
+
+        if (content.children.length === 0) {
+          populateSystemStructures(systemId, content);
+        }
+      }
+
+      setSystemGroupExpanded(group, expand);
+    });
   });
 
   // Add event listeners for system toggles
   container.querySelectorAll('[data-system-checkbox]').forEach(checkbox => {
     checkbox.addEventListener('change', async (e) => {
-      const systemId = e.target.dataset.systemCheckbox;
       const group = e.target.closest('.system-group');
-      const content = group.querySelector('.system-group-content');
-
-      // A manual toggle invalidates the depth slider's picture of the scene.
-      resetDepthSlider();
-
-      if (!e.target.checked) {
-        hideSystem(systemId);
-        content.style.display = 'none';
-        scheduleUnload(systemId, content);
-        return;
-      }
-
-      cancelUnload(systemId);
-
-      // Models are fetched on first activation, not upfront.
-      await ensureSystemLoaded(systemId, group);
-      showSystem(systemId);
-      content.style.display = 'block';
-
-      // Building the list here covers every activation path: clicking the
-      // checkbox, clicking the row, or keyboard activation.
-      if (content.children.length === 0) {
-        populateSystemStructures(systemId, content);
-      }
+      await setSystemChecked(group, e.target.checked);
     });
   });
 }
@@ -141,6 +172,7 @@ export function initSystemsSidebar() {
 export async function selectStructureAnywhere(partId) {
   const info = getStructureInfo(partId);
   const systemId = info?.system;
+  const groupEl = () => document.querySelector(`.system-group[data-system="${systemId}"]`);
 
   if (systemId) {
     // Switching a system off leaves it in loadedSystems with an unload timer
@@ -149,7 +181,6 @@ export async function selectStructureAnywhere(partId) {
     // the timer would then dispose the geometry under the live selection.
     cancelUnload(systemId);
 
-    const groupEl = () => document.querySelector(`.system-group[data-system="${systemId}"]`);
     const loaded = state.loadedSystems.includes(systemId);
     // Ask the scene rather than the checkbox: the checkbox is a rendering of
     // this answer and can be older than it. A system with anything still on
@@ -165,16 +196,24 @@ export async function selectStructureAnywhere(partId) {
       const group = groupEl();
       const checkbox = group?.querySelector('[data-system-checkbox]');
       const content = group?.querySelector('.system-group-content');
+      const toggle = group?.querySelector('[data-system-toggle]');
       if (checkbox) checkbox.checked = true;
+      if (toggle) toggle.disabled = false;
       if (content) {
-        content.style.display = 'block';
         if (content.children.length === 0) populateSystemStructures(systemId, content);
       }
       showSystem(systemId);
     }
+
+    const group = groupEl();
+    const content = group?.querySelector('.system-group-content');
+    const toggle = group?.querySelector('[data-system-toggle]');
+    if (toggle) toggle.disabled = false;
+    if (content && content.children.length === 0) populateSystemStructures(systemId, content);
+    if (group) setSystemGroupExpanded(group, true);
   }
 
-  selectPartById(partId, state.viewer);
+  selectAndFocusPart(partId);
 }
 
 // Hiding a system is instant, but its buffers are only released if it stays
@@ -199,6 +238,23 @@ function cancelUnload(systemId) {
 }
 
 const pendingSystemLoads = new Map();
+
+function setSystemGroupExpanded(group, expanded) {
+  const systemId = group?.dataset.system;
+  const content = group?.querySelector('.system-group-content');
+  const toggle = group?.querySelector('[data-system-toggle]');
+  if (!group || !content || !toggle || !systemId) return;
+
+  group.dataset.expanded = String(expanded);
+  toggle.setAttribute('aria-expanded', String(expanded));
+  content.hidden = !expanded;
+
+  if (expanded) {
+    expandedSystems.add(systemId);
+  } else {
+    expandedSystems.delete(systemId);
+  }
+}
 
 async function ensureSystemLoaded(systemId, group) {
   if (state.loadedSystems.includes(systemId)) return;
@@ -236,6 +292,72 @@ async function ensureSystemLoaded(systemId, group) {
   }
 
   await pendingSystemLoads.get(systemId);
+}
+
+async function setSystemChecked(group, checked, {
+  frame = true,
+  expandOnCheck = true,
+  collapseOnUncheck = true
+} = {}) {
+  const systemId = group?.dataset.system;
+  const checkbox = group?.querySelector('[data-system-checkbox]');
+  const content = group?.querySelector('.system-group-content');
+  if (!systemId || !group || !checkbox || !content) return;
+
+  checkbox.checked = checked;
+
+  const selectedSystem = state.selectedPart ? getStructureInfo(state.selectedPart.id)?.system : null;
+
+  // A manual toggle invalidates the depth slider's picture of the scene.
+  resetDepthSlider();
+
+  if (!checked) {
+    if (selectedSystem === systemId) deselectPart();
+    hideSystem(systemId);
+    if (collapseOnUncheck) {
+      expandedSystems.delete(systemId);
+      setSystemGroupExpanded(group, false);
+    }
+    scheduleUnload(systemId, content);
+    if (frame) await frameVisibleScene(state.viewer, true, { zoomOutOnly: true });
+    return;
+  }
+
+  if (selectedSystem && selectedSystem !== systemId) deselectPart();
+  cancelUnload(systemId);
+
+  // Models are fetched on first activation, not upfront.
+  await ensureSystemLoaded(systemId, group);
+  showSystem(systemId);
+  if (content.children.length === 0 && (expandOnCheck || expandedSystems.has(systemId))) {
+    populateSystemStructures(systemId, content);
+  }
+  if (expandOnCheck) {
+    setSystemGroupExpanded(group, true);
+  }
+  if (frame) await frameSystem(systemId, state.viewer, true, { zoomOutOnly: true });
+}
+
+async function setAllSystemsChecked(container, checked) {
+  const groups = [...container.querySelectorAll('.system-group')];
+
+  for (const group of groups) {
+    const checkbox = group.querySelector('[data-system-checkbox]');
+    if (!checkbox || checkbox.checked === checked) continue;
+
+    await setSystemChecked(group, checked, {
+      frame: false,
+      expandOnCheck: false,
+      collapseOnUncheck: true
+    });
+  }
+
+  if (checked) {
+    await frameVisibleScene(state.viewer, true, { zoomOutOnly: true });
+  } else {
+    deselectPart();
+    await frameVisibleScene(state.viewer, true, { zoomOutOnly: true });
+  }
 }
 
 const ROWS_PER_CHUNK = 60;
@@ -347,7 +469,7 @@ function populateSystemStructures(systemId, container) {
   // would otherwise be 669 stops.
   const refreshRoving = rovingList(container, {
     itemSelector: '.structure-item',
-    onActivate: item => selectPartById(item.dataset.part, state.viewer)
+    onActivate: item => { void selectStructureAnywhere(item.dataset.part); }
   });
   refreshRoving();
   rovingRefreshers.set(container, refreshRoving);
@@ -374,7 +496,7 @@ function onStructureListClick(event) {
   const side = event.target.closest('[data-select]');
   if (side) {
     event.stopPropagation();
-    selectPartById(side.dataset.select, state.viewer);
+    void selectStructureAnywhere(side.dataset.select);
     return;
   }
 
@@ -403,7 +525,19 @@ function onStructureListClick(event) {
   }
 
   if (event.target.type === 'checkbox') return;
-  selectPartById(primary, state.viewer);
+  void selectStructureAnywhere(primary);
+}
+
+function selectAndFocusPart(partId) {
+  const viewer = state.viewer;
+  if (!viewer) return false;
+
+  const selected = selectPartById(partId, viewer);
+  if (!selected) return false;
+
+  const mesh = getMeshRegistry().get(partId);
+  if (mesh) focusOnMesh(mesh, viewer, true, 2.2);
+  return true;
 }
 
 function getPartVisibility(partId) {
@@ -510,17 +644,6 @@ export function initHelpModal() {
   openBtn?.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
   overlay?.addEventListener('click', close);
-}
-
-// Language selector
-export function initLanguageSelector() {
-  const select = document.getElementById('langSelect');
-  if (select) {
-    select.value = state.language || 'it';
-    select.addEventListener('change', (e) => {
-      setLanguage(e.target.value);
-    });
-  }
 }
 
 // Search functionality
@@ -809,7 +932,6 @@ export async function initUI(viewer) {
   initToolbar(viewer);
   initFooterActions(viewer);
   initHelpModal();
-  initLanguageSelector();
   initSearch();
   initDrawers();
   initMobileSearch();

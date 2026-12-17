@@ -25,10 +25,6 @@ export const SYSTEM_IDS = [
   'visceral'
 ];
 
-// System loaded on startup. The others are fetched when the user enables them,
-// so the initial payload stays around 2 MB instead of ~47 MB.
-export const DEFAULT_SYSTEM = 'skeletal';
-
 export function splitSide(meshName) {
   const suffix = meshName.slice(-2);
   const side = SIDE_SUFFIX[suffix];
