@@ -146,12 +146,17 @@ body {
   text-overflow: ellipsis;
 }
 
+.logo-prefix {
+  color: var(--fg-primary);
+}
+
 .logo-link {
   color: var(--accent);
   text-decoration: none;
 }
 
-.logo-link:hover {
+.logo-link:hover,
+.logo-link:focus-visible {
   color: var(--accent-hover);
 }
 
