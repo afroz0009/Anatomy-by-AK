@@ -15,7 +15,7 @@ const VIEWS = {
 };
 
 const ANIMATION_DURATION = 500; // ms
-const FOCUS_MIN_CONTEXT_RATIO = 0.82;
+const FOCUS_MIN_CONTEXT_RATIO = 0.65;
 
 export function setView(viewName, viewer, animate = true) {
   const view = VIEWS[viewName];
@@ -146,7 +146,7 @@ function animateCamera(camera, controls, targetPosition, targetTarget) {
 
 // `spread` sets how much room is left around the structure while preserving a
 // good amount of the current body context.
-export function focusOnMesh(mesh, viewer, animate = true, spread = 3) {
+export function focusOnMesh(mesh, viewer, animate = true, spread = 2.5) {
   const { camera, controls } = viewer;
 
   const box = new THREE.Box3().setFromObject(mesh);
