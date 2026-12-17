@@ -1601,6 +1601,28 @@ body {
   margin-bottom: 10px;
 }
 
+.quick-study-section {
+  display: grid;
+  gap: 8px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.quick-study-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-secondary);
+}
+
+.quick-study-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .system-bulk-actions {
   display: flex;
   gap: 6px;

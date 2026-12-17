@@ -8,6 +8,7 @@ import { setView, resetView, focusOnMesh, frameSystem, frameVisibleScene } from 
 import { loadAllData, searchStructures } from '../utils/dataLoader.js';
 import { initDepthSlider, resetDepthSlider } from './depthSlider.js';
 import { PRESETS, applyPreset } from '../data/presets.js';
+import { QUICK_STUDY_ITEMS } from '../data/quickStudy.js';
 import { setInert, focusFirst, trapFocus, rovingList } from './focus.js';
 
 // Systems as they are organised in the Z-Anatomy source file. Respiratory,
@@ -67,6 +68,19 @@ export function initSystemsSidebar() {
   seedDefaultExpandedSystems();
 
   const lang = state.language || 'en';
+  const quickStudy = `
+    <div class="quick-study-section">
+      <div class="quick-study-label">${escapeHtml(translate('quick_study', lang))}</div>
+      <div class="quick-study-row">
+        ${QUICK_STUDY_ITEMS.map(item => `
+          <button type="button" class="preset-chip" data-quick-study="${escapeHtml(item.partId)}">
+            ${escapeHtml(translate(item.labelKey, lang))}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
   const bulkActions = `
     <div class="system-bulk-actions">
       <button type="button" class="preset-chip" data-system-bulk="check-all">${escapeHtml(translate('check_all', lang))}</button>
@@ -84,7 +98,7 @@ export function initSystemsSidebar() {
     </div>
   `;
 
-  container.innerHTML = bulkActions + presets + SYSTEM_IDS.map(systemId => {
+  container.innerHTML = quickStudy + bulkActions + presets + SYSTEM_IDS.map(systemId => {
     const parts = getSystemParts(systemId);
     const count = parts.length;
     const icon = SYSTEM_ICONS[systemId] || '🔬';
@@ -125,6 +139,12 @@ export function initSystemsSidebar() {
     chip.addEventListener('click', () => {
       const preset = PRESETS.find(p => p.id === chip.dataset.preset);
       if (preset) applyPreset(preset);
+    });
+  });
+
+  container.querySelectorAll('[data-quick-study]').forEach(button => {
+    button.addEventListener('click', () => {
+      void selectStructureAnywhere(button.dataset.quickStudy);
     });
   });
 
