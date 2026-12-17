@@ -423,11 +423,13 @@ function hideInfoPanel() {
 function showFooterActions() {
   const footer = document.getElementById('footerBar');
   if (footer) footer.style.display = 'flex';
+  document.getElementById('app')?.classList.add('selection-active');
 }
 
 function hideFooterActions() {
   const footer = document.getElementById('footerBar');
   if (footer) footer.style.display = 'none';
+  document.getElementById('app')?.classList.remove('selection-active');
 }
 
 // System labels come from the shared dictionary; there used to be a private

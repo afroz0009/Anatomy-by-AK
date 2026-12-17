@@ -814,6 +814,7 @@ function onSelectionChange(part) {
     updateFooterButtons(part);
   } else {
     document.getElementById('footerBar')?.style.setProperty('display', 'none');
+    document.getElementById('app')?.classList.remove('selection-active');
   }
 }
 
@@ -851,6 +852,7 @@ function updateFooterButtons(part) {
   if (!footer) return;
 
   footer.style.display = 'flex';
+  document.getElementById('app')?.classList.add('selection-active');
 
   const isolateBtn = document.getElementById('footerIsolateBtn');
   const hideBtn = document.getElementById('footerHideBtn');
