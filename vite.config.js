@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite'
 
-// Deployed as a GitHub Pages project site, so production is served from a
-// sub-path. Asset URLs in JS are built from import.meta.env.BASE_URL — see
+// Build with a relative base so the site works both on the default GitHub
+// Pages project URL (`/Anatomy-by-AK/`) and on a future custom domain root.
+// Asset URLs in JS are built from import.meta.env.BASE_URL — see
 // src/utils/paths.js — because `base` alone does not rewrite string literals.
-const REPO_BASE = '/Anatomy-by-AK/'
+const PRODUCTION_BASE = './'
 
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? REPO_BASE : '/',
+  base: command === 'build' ? PRODUCTION_BASE : '/',
   build: {
     target: 'esnext',
     assetsInlineLimit: 0
