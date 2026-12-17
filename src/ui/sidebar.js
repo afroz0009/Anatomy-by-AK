@@ -407,7 +407,7 @@ function groupSystemStructures(systemId, lang) {
 
 function rowMarkup(group) {
   const primary = group.sides.none || group.sides.right || group.sides.left;
-  const visible = group.parts.some(id => state.partStates.get(id)?.visible !== false);
+  const visible = group.parts.some(id => getPartVisibility(id).visible);
   const selected = group.parts.some(id => state.partStates.get(id)?.selected === true);
 
   const sides = ['left', 'right']
