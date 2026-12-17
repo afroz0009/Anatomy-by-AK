@@ -16,10 +16,10 @@ const SIDE_LABEL = {
 };
 
 export const SYSTEM_IDS = [
+  'cardiovascular',
   'skeletal',
   'muscular',
   'joints',
-  'cardiovascular',
   'lymphatic',
   'nervous',
   'visceral'

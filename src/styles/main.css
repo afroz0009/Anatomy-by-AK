@@ -1444,6 +1444,40 @@ body {
     max-height: 200px;
     margin-top: 8px;
   }
+
+  .system-group-header,
+  .system-group-label,
+  .structure-item,
+  .callout {
+    align-items: flex-start;
+  }
+
+  .system-group-label .system-name,
+  .structure-item .structure-name,
+  .callout-name,
+  .preset-chip,
+  .mobile-touch-hint-text {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  .system-group-label .system-name,
+  .structure-item .structure-name,
+  .callout-name,
+  .preset-chip {
+    line-height: 1.35;
+  }
+
+  .callout {
+    max-width: min(340px, calc(100vw - 32px));
+  }
+
+  .preset-chip {
+    max-width: 100%;
+    text-align: center;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1473,7 +1507,7 @@ body {
   .mobile-touch-hint {
     top: 10px;
     right: 10px;
-    max-width: min(220px, calc(100% - 20px));
+    max-width: min(260px, calc(100% - 20px));
     padding: 8px 34px 8px 10px;
   }
 

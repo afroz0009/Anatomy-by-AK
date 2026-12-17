@@ -68,7 +68,7 @@ describe('buildPartsData', () => {
 describe('SYSTEM_IDS', () => {
   it('matches the seven models that are exported', () => {
     expect(SYSTEM_IDS).toEqual([
-      'skeletal', 'muscular', 'joints', 'cardiovascular', 'lymphatic', 'nervous', 'visceral'
+      'cardiovascular', 'skeletal', 'muscular', 'joints', 'lymphatic', 'nervous', 'visceral'
     ]);
   });
 });
