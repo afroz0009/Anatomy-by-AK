@@ -115,5 +115,10 @@
   "system_visceral": "Visceral systems",
   "part_of": "Part of",
   "contains": "Contains",
-  "opaque": "Opaque"
+  "opaque": "Opaque",
+  "anatomical_model": "Anatomical model",
+  "male": "Male",
+  "female": "Female",
+  "female_unavailable": "Female model is not available in this dataset yet.",
+  "male_dataset_note": "This atlas currently uses the male anatomy model."
 }

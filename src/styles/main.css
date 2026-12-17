@@ -1607,6 +1607,46 @@ body {
   padding: 4px 4px 10px;
 }
 
+.model-variant-card {
+  display: grid;
+  gap: 8px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.model-variant-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-secondary);
+}
+
+.model-variant-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.model-variant-options .preset-chip.is-active {
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  cursor: default;
+}
+
+.model-variant-options .preset-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.model-variant-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+
 .system-bulk-actions .preset-chip {
   flex: 1;
   text-align: center;
