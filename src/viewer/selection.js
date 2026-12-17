@@ -293,6 +293,8 @@ export function selectPart(partId, viewer) {
 
   // Show footer actions
   showFooterActions();
+
+  closeSystemsDrawerOnMobile();
 }
 
 export function deselectPart() {
@@ -315,6 +317,15 @@ export function deselectPart() {
   setSelectedPart(null);
   hideInfoPanel();
   hideFooterActions();
+}
+
+function closeSystemsDrawerOnMobile() {
+  if (!window.matchMedia('(max-width: 1024px)').matches) return;
+
+  const app = document.getElementById('app');
+  if (!app?.classList.contains('systems-open')) return;
+
+  document.getElementById('systemsToggle')?.click();
 }
 
 function showInfoPanel(partData) {
