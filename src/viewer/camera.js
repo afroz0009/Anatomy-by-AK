@@ -15,6 +15,7 @@ const VIEWS = {
 };
 
 const ANIMATION_DURATION = 500; // ms
+const FOCUS_MIN_CONTEXT_RATIO = 0.65;
 
 export function setView(viewName, viewer, animate = true) {
   const view = VIEWS[viewName];
@@ -143,8 +144,8 @@ function animateCamera(camera, controls, targetPosition, targetTarget) {
   });
 }
 
-// `spread` sets how much room is left around the structure. Selecting uses a
-// gentler value than double-click, which is an explicit "take me there".
+// `spread` sets how much room is left around the structure while preserving a
+// good amount of the current body context.
 export function focusOnMesh(mesh, viewer, animate = true, spread = 2.5) {
   const { camera, controls } = viewer;
 
@@ -153,11 +154,11 @@ export function focusOnMesh(mesh, viewer, animate = true, spread = 2.5) {
   const size = box.getSize(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z);
 
-  // A small bone would otherwise pull the camera inside neighbouring geometry.
   const currentDistance = camera.position.distanceTo(controls.target);
-  const distance = Math.min(Math.max(maxDim * spread, maxDim * 1.2), currentDistance);
+  const desiredDistance = Math.max(maxDim * spread, maxDim * 1.2);
+  let distance = Math.min(Math.max(desiredDistance, currentDistance * FOCUS_MIN_CONTEXT_RATIO), currentDistance);
+  distance = THREE.MathUtils.clamp(distance, controls.minDistance ?? 0.01, controls.maxDistance ?? Number.POSITIVE_INFINITY);
 
-  // Calculate direction from current camera to target
   const direction = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
   const targetPosition = center.clone().add(direction.multiplyScalar(distance));
 
