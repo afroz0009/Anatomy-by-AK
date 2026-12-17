@@ -9,7 +9,7 @@ import { readState, applyState, scheduleStateWrite } from './state/urlState.js';
 import { loadModel } from './viewer/loadModel.js';
 import { selectPartById } from './viewer/selection.js';
 import { showPart, hidePart, setPartTransparency, isolatePart } from './viewer/visibility.js';
-import { loadSystemsData, loadLexicon, buildPartsData } from './data/anatomy.js';
+import { loadSystemsData, loadLexicon, buildPartsData, DEFAULT_LAUNCH_SYSTEMS } from './data/anatomy.js';
 import { translationsIt, translationsEn } from './data/translations.js';
 
 setTranslations({ it: translationsIt, en: translationsEn });
@@ -54,10 +54,12 @@ async function init() {
     console.log(`[main] Anatomy data ready: ${Object.keys(partsData).length} structures`);
 
     if (viewer) {
-      // Shared links still restore their state, but a plain launch now starts
-      // with every system closed instead of auto-opening the skeleton.
       const saved = readState();
-      const systems = saved?.systems?.length ? saved.systems : [];
+      // Shared links still restore their state exactly as saved. Only a plain
+      // launch with no hash falls back to the default study system.
+      const systems = saved?.systems?.length
+        ? saved.systems
+        : (!saved ? DEFAULT_LAUNCH_SYSTEMS : []);
 
       if (systems.length) {
         console.log(`[main] Loading ${systems.join(', ')}...`);

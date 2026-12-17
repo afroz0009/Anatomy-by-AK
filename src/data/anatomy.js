@@ -25,6 +25,8 @@ export const SYSTEM_IDS = [
   'visceral'
 ];
 
+export const DEFAULT_LAUNCH_SYSTEMS = ['cardiovascular'];
+
 export function splitSide(meshName) {
   const suffix = meshName.slice(-2);
   const side = SIDE_SUFFIX[suffix];

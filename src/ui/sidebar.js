@@ -1,7 +1,7 @@
 // Sidebar UI - Systems panel with collapsible groups
 import { state, subscribe, getSystemParts, getStructureInfo, translate } from '../state/store.js';
 import { getMeshRegistry, loadModel, unloadSystem } from '../viewer/loadModel.js';
-import { SYSTEM_IDS } from '../data/anatomy.js';
+import { SYSTEM_IDS, DEFAULT_LAUNCH_SYSTEMS } from '../data/anatomy.js';
 import { hideSystem, showSystem, hidePart, showPart, isolatePart, setPartTransparency, restoreAllParts, getSystemVisibilityState } from '../viewer/visibility.js';
 import { selectPartById, deselectPart } from '../viewer/selection.js';
 import { setView, resetView, focusOnMesh, frameSystem, frameVisibleScene } from '../viewer/camera.js';
@@ -45,6 +45,17 @@ const SYSTEM_ICONS = {
 
 const expandedSystems = new Set();
 
+function seedDefaultExpandedSystems() {
+  if (expandedSystems.size || window.location.hash) return;
+
+  const matchesDefaultLaunch = state.loadedSystems.length === DEFAULT_LAUNCH_SYSTEMS.length
+    && DEFAULT_LAUNCH_SYSTEMS.every((systemId, index) => state.loadedSystems[index] === systemId);
+
+  if (!matchesDefaultLaunch) return;
+
+  DEFAULT_LAUNCH_SYSTEMS.forEach(systemId => expandedSystems.add(systemId));
+}
+
 export function systemLabel(systemId, lang = state.language || 'it') {
   return SYSTEM_LABELS[lang]?.[systemId] || SYSTEM_LABELS.it[systemId] || systemId;
 }
@@ -52,6 +63,8 @@ export function systemLabel(systemId, lang = state.language || 'it') {
 export function initSystemsSidebar() {
   const container = document.getElementById('systemsList');
   if (!container) return;
+
+  seedDefaultExpandedSystems();
 
   const lang = state.language || 'en';
   const bulkActions = `

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { splitSide, formatPartName, buildPartsData, SYSTEM_IDS } from '../src/data/anatomy.js';
+import { splitSide, formatPartName, buildPartsData, SYSTEM_IDS, DEFAULT_LAUNCH_SYSTEMS } from '../src/data/anatomy.js';
 
 describe('splitSide', () => {
   it('separates the Z-Anatomy side suffix', () => {
@@ -70,5 +70,11 @@ describe('SYSTEM_IDS', () => {
     expect(SYSTEM_IDS).toEqual([
       'cardiovascular', 'skeletal', 'muscular', 'joints', 'lymphatic', 'nervous', 'visceral'
     ]);
+  });
+});
+
+describe('DEFAULT_LAUNCH_SYSTEMS', () => {
+  it('opens the cardiovascular study view on a plain launch', () => {
+    expect(DEFAULT_LAUNCH_SYSTEMS).toEqual(['cardiovascular']);
   });
 });
