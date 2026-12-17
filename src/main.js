@@ -9,7 +9,7 @@ import { readState, applyState, scheduleStateWrite } from './state/urlState.js';
 import { loadModel } from './viewer/loadModel.js';
 import { selectPartById } from './viewer/selection.js';
 import { showPart, hidePart, setPartTransparency, isolatePart } from './viewer/visibility.js';
-import { loadSystemsData, loadLexicon, loadDefinitions, buildPartsData } from './data/anatomy.js';
+import { loadSystemsData, loadLexicon, buildPartsData } from './data/anatomy.js';
 import { translationsIt, translationsEn } from './data/translations.js';
 
 setTranslations({ it: translationsIt, en: translationsEn });
@@ -47,9 +47,6 @@ async function init() {
   try {
     const [systemsData, lexicon] = await Promise.all([loadSystemsData(), loadLexicon()]);
     setSystemsData(systemsData);
-
-    // Definitions are big; start them now and let them land whenever.
-    loadDefinitions();
 
     const partsData = buildPartsData(systemsData, lexicon);
     setPartsData(partsData);
