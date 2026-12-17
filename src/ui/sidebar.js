@@ -144,7 +144,7 @@ export function initSystemsSidebar() {
 
   container.querySelectorAll('[data-quick-study]').forEach(button => {
     button.addEventListener('click', () => {
-      void selectStructureAnywhere(button.dataset.quickStudy, { spread: 3.6 });
+      void selectStructureAnywhere(button.dataset.quickStudy, { spread: 4.4 });
     });
   });
 
@@ -202,7 +202,7 @@ export function initSystemsSidebar() {
 // Selecting a structure from search must work even when its system has never
 // been downloaded: 2550 of the 2827 structures are in that state on a fresh
 // page, and every one of them used to be a dead click.
-export async function selectStructureAnywhere(partId, { spread = 3.2, closeSystemsDrawer = true } = {}) {
+export async function selectStructureAnywhere(partId, { spread = 3.8, closeSystemsDrawer = true } = {}) {
   const info = getStructureInfo(partId);
   const systemId = info?.system;
   const groupEl = () => document.querySelector(`.system-group[data-system="${systemId}"]`);
@@ -562,7 +562,7 @@ function onStructureListClick(event) {
   void selectStructureAnywhere(primary);
 }
 
-function selectAndFocusPart(partId, spread = 3.2) {
+function selectAndFocusPart(partId, spread = 3.8) {
   const viewer = state.viewer;
   if (!viewer) return false;
 
