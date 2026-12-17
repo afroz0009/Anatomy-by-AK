@@ -144,7 +144,7 @@ export function initSystemsSidebar() {
 
   container.querySelectorAll('[data-quick-study]').forEach(button => {
     button.addEventListener('click', () => {
-      void selectStructureAnywhere(button.dataset.quickStudy);
+      void selectStructureAnywhere(button.dataset.quickStudy, { spread: 3.1 });
     });
   });
 
@@ -202,7 +202,7 @@ export function initSystemsSidebar() {
 // Selecting a structure from search must work even when its system has never
 // been downloaded: 2550 of the 2827 structures are in that state on a fresh
 // page, and every one of them used to be a dead click.
-export async function selectStructureAnywhere(partId) {
+export async function selectStructureAnywhere(partId, { spread = 2.7, closeSystemsDrawer = true } = {}) {
   const info = getStructureInfo(partId);
   const systemId = info?.system;
   const groupEl = () => document.querySelector(`.system-group[data-system="${systemId}"]`);
@@ -246,7 +246,8 @@ export async function selectStructureAnywhere(partId) {
     if (group) setSystemGroupExpanded(group, true);
   }
 
-  selectAndFocusPart(partId);
+  const selected = selectAndFocusPart(partId, spread);
+  if (selected && closeSystemsDrawer) closeSystemsDrawerOnMobile();
 }
 
 // Hiding a system is instant, but its buffers are only released if it stays
@@ -561,7 +562,7 @@ function onStructureListClick(event) {
   void selectStructureAnywhere(primary);
 }
 
-function selectAndFocusPart(partId) {
+function selectAndFocusPart(partId, spread = 2.7) {
   const viewer = state.viewer;
   if (!viewer) return false;
 
@@ -569,8 +570,17 @@ function selectAndFocusPart(partId) {
   if (!selected) return false;
 
   const mesh = getMeshRegistry().get(partId);
-  if (mesh) focusOnMesh(mesh, viewer, true, 2.2);
+  if (mesh) focusOnMesh(mesh, viewer, true, spread);
   return true;
+}
+
+function closeSystemsDrawerOnMobile() {
+  if (!window.matchMedia('(max-width: 1024px)').matches) return;
+
+  const app = document.getElementById('app');
+  if (!app?.classList.contains('systems-open')) return;
+
+  document.getElementById('systemsToggle')?.click();
 }
 
 function getPartVisibility(partId) {
