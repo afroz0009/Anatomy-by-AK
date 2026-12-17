@@ -115,10 +115,5 @@
   "system_visceral": "Sistemi viscerali",
   "part_of": "Parte di",
   "contains": "Contiene",
-  "opaque": "Opaco",
-  "anatomical_model": "Modello anatomico",
-  "male": "Maschile",
-  "female": "Femminile",
-  "female_unavailable": "Il modello femminile non è ancora disponibile in questo dataset.",
-  "male_dataset_note": "Questo atlante usa attualmente il modello anatomico maschile."
+  "opaque": "Opaco"
 }

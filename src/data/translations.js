@@ -116,12 +116,7 @@ export const translationsIt = {
   "system_visceral": "Sistemi viscerali",
   "part_of": "Parte di",
   "contains": "Contiene",
-  "opaque": "Opaco",
-  "anatomical_model": "Modello anatomico",
-  "male": "Maschile",
-  "female": "Femminile",
-  "female_unavailable": "Il modello femminile non è ancora disponibile in questo dataset.",
-  "male_dataset_note": "Questo atlante usa attualmente il modello anatomico maschile."
+  "opaque": "Opaco"
 };
 
 export const translationsEn = {
@@ -241,10 +236,5 @@ export const translationsEn = {
   "system_visceral": "Visceral systems",
   "part_of": "Part of",
   "contains": "Contains",
-  "opaque": "Opaque",
-  "anatomical_model": "Anatomical model",
-  "male": "Male",
-  "female": "Female",
-  "female_unavailable": "Female model is not available in this dataset yet.",
-  "male_dataset_note": "This atlas currently uses the male anatomy model."
+  "opaque": "Opaque"
 };

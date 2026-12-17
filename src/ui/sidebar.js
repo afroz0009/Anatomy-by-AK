@@ -67,17 +67,6 @@ export function initSystemsSidebar() {
   seedDefaultExpandedSystems();
 
   const lang = state.language || 'en';
-  const modelVariant = `
-    <div class="model-variant-card">
-      <div class="model-variant-label">${escapeHtml(translate('anatomical_model', lang))}</div>
-      <div class="model-variant-options" role="group" aria-label="${escapeHtml(translate('anatomical_model', lang))}">
-        <button type="button" class="preset-chip is-active" aria-pressed="true">${escapeHtml(translate('male', lang))}</button>
-        <button type="button" class="preset-chip" disabled title="${escapeHtml(translate('female_unavailable', lang))}" aria-label="${escapeHtml(translate('female_unavailable', lang))}">${escapeHtml(translate('female', lang))}</button>
-      </div>
-      <p class="model-variant-note">${escapeHtml(translate('male_dataset_note', lang))}</p>
-    </div>
-  `;
-
   const bulkActions = `
     <div class="system-bulk-actions">
       <button type="button" class="preset-chip" data-system-bulk="check-all">${escapeHtml(translate('check_all', lang))}</button>
@@ -95,7 +84,7 @@ export function initSystemsSidebar() {
     </div>
   `;
 
-  container.innerHTML = modelVariant + bulkActions + presets + SYSTEM_IDS.map(systemId => {
+  container.innerHTML = bulkActions + presets + SYSTEM_IDS.map(systemId => {
     const parts = getSystemParts(systemId);
     const count = parts.length;
     const icon = SYSTEM_ICONS[systemId] || '🔬';
